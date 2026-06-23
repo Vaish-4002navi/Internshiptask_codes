@@ -1,0 +1,66 @@
+# TASK-7: Smart Loan Approval System
+
+
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix
+import matplotlib.pyplot as plt
+
+# 1. Load Dataset
+data = pd.read_csv("loan__approval_data.csv")
+
+# Display first 5 rows
+print(data.head())
+
+# 2. Separate Input (X) and Output (y)
+X = data[["Age", "Income", "CreditScore"]]
+
+# Convert Approved = 1, Rejected = 0
+y = data["Loan_Status"].map({"Approved": 1, "Rejected": 0})
+
+# Remove rows with missing values (simple beginner approach)
+dataset = pd.concat([X, y], axis=1)
+dataset = dataset.dropna()
+
+X = dataset[["Age", "Income", "CreditScore"]]
+y = dataset["Loan_Status"]
+
+# 3. Split Dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# 4. Create Model
+model = DecisionTreeClassifier()
+
+# 5. Train Model
+model.fit(X_train, y_train)
+
+# 6. Test Model
+y_pred = model.predict(X_test)
+
+# 7. Evaluate Model
+accuracy = accuracy_score(y_test, y_pred)
+
+print("\nAccuracy:", accuracy)
+
+print("\nConfusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
+
+# 8. Visualization
+data["Loan_Status"].value_counts().plot(kind="bar")
+plt.title("Loan Approval Count")
+plt.xlabel("Loan Status")
+plt.ylabel("Number of Applications")
+plt.show()
+
+# 9. Sample Prediction
+sample = [[30, 50000, 750]]  # Age, Income, Credit Score
+
+result = model.predict(sample)
+
+if result[0] == 1:
+    print("Loan Approved")
+else:
+    print("Loan Rejected")

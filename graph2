@@ -1,0 +1,79 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from bokeh.plotting import figure, show
+from bokeh.palettes import magma
+import plotly.express as px
+
+# Read dataset
+df = pd.read_csv("zomato.csv", encoding="latin1")
+
+# Basic information
+print(df.head())
+print(df.tail())
+print(df.info())
+print(df.describe())
+
+# Check missing values in City column
+print(df[df["City"].isnull()])
+
+# Fill missing City values
+df["City"] = df["City"].fillna("Unknown")
+
+# -----------------------------
+# MATPLOTLIB GRAPH
+# Votes vs Aggregate Rating
+# -----------------------------
+plt.figure(figsize=(8, 5))
+plt.scatter(df["Votes"], df["Aggregate rating"])
+plt.title("Votes vs Aggregate Rating")
+plt.xlabel("Votes")
+plt.ylabel("Aggregate Rating")
+plt.grid(True)
+plt.show()
+
+# -----------------------------
+# SEABORN GRAPH
+# -----------------------------
+plt.figure(figsize=(8, 5))
+sns.scatterplot(
+    x="Votes",
+    y="Aggregate rating",
+    data=df
+)
+plt.title("Seaborn: Votes vs Aggregate Rating")
+plt.show()
+
+# -----------------------------
+# BOKEH GRAPH
+# -----------------------------
+graph = figure(
+    title="Bokeh Scatter Plot",
+    x_axis_label="Votes",
+    y_axis_label="Aggregate Rating",
+    width=700,
+    height=400
+)
+
+graph.scatter(
+    df["Votes"],
+    df["Aggregate rating"],
+    size=8,
+    color=magma(256)[100]
+)
+
+show(graph)
+
+# -----------------------------
+# PLOTLY GRAPH
+# -----------------------------
+fig = px.scatter(
+    df,
+    x="Votes",
+    y="Aggregate rating",
+    color="Price range",
+    title="Plotly: Votes vs Aggregate Rating"
+)
+
+fig.show()

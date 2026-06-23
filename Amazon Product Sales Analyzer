@@ -1,0 +1,26 @@
+import numpy as np
+
+products = " Laptop,Mobile,Tablet,TV,Watch "
+print("---AMAZON---")
+print("Products:",products)
+print("Sliced:",products[:8])
+print("Uppercase:",products.upper())
+print("Lowercase:",products.lower())
+print("Splitted:",products.split(","))
+print("Stripped:",products.strip())
+r=products.replace("Laptop","Speaker")
+print("Replaced:",r)
+print(f"new product list:{r}")
+
+
+#using numpy
+
+prices=np.array([70000,50000,40000,30000,15000])
+print("\nprice array:",prices)
+
+print("total:",np.sum(prices))
+print("max:",np.max(prices))
+print("min:",np.min(prices))
+print("mean:",np.mean(prices))
+print("median:",np.median(prices))
+print("standard deviation:",np.std(prices))

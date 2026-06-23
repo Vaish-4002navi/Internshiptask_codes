@@ -1,0 +1,60 @@
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder
+from sklearn.preprocessing import  StandardScaler
+from sklearn.impute import SimpleImputer
+
+data = {
+    'Gender': ['Female', 'Male', 'Female', 'Male', 'Female',
+               'Male', 'Female', np.nan, 'Male', 'Female'],
+
+    'Study_Hours': [6, 4, 8, 5, np.nan, 7, 9, 3, 6, 8],
+
+    'Attendance': [88, 72, 96, 81, 90, np.nan, 98, 68, 85, 93],
+
+    'Chemistry_Marks': [85, 62, 94, 76, 88, 79, np.nan, 58, 82, 91],
+
+    'Physics_Marks': [87, 65, 96, 78, 90, 81, 92, np.nan, 84, 93]
+}
+
+df = pd.DataFrame(data)
+
+print("Original Data:")
+print(df)
+
+# Missing Value Handling
+df['Gender'] = df['Gender'].fillna(df['Gender'].mode()[0])
+
+for col in ['Study_Hours', 'Attendance',
+            'Chemistry_Marks', 'Physics_Marks']:
+    df[col] = df[col].fillna(df[col].mean())
+
+# Label Encoding
+le = LabelEncoder()
+df['Gender'] = le.fit_transform(df['Gender'])
+
+# Feature Engineering
+df['Average'] = (df['Chemistry_Marks'] + df['Physics_Marks']) / 2
+df['Productivity_Score'] = df['Study_Hours'] + df['Attendance']
+df['Performance'] = np.where(df['Productivity_Score'] >= 90, 1, 0)
+
+# Features and Target
+X = df[['Gender', 'Study_Hours', 'Attendance',
+        'Chemistry_Marks', 'Physics_Marks']]
+Y = df['Performance']
+
+# Feature Scaling
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# Train-Test Split
+X_train, X_test, Y_train, Y_test = train_test_split(
+    X_scaled, Y, test_size=0.3, random_state=45
+)
+
+print("\nProcessed Data:")
+print(df)
+
+print("\nX_train shape:", X_train.shape)
+print("X_test shape:", X_test.shape)

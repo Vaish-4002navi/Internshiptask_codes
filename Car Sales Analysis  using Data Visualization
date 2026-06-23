@@ -1,0 +1,149 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from bokeh.plotting import figure, show
+import plotly.express as px
+
+# 1. Read CSV File
+data = pd.read_csv("Car Sales.xlsx - car_data.csv")
+
+# 2. Understand Dataset
+print(data.head())
+print(data.info())
+print(data.describe())
+
+# 3. Data Cleaning
+print("\nMissing Values:")
+print(data.isnull().sum())
+
+data = data.dropna()
+
+# =====================================================
+# EDA
+# =====================================================
+
+print("\nTop 10 Companies by Sales Count")
+print(data["Company"].value_counts().head(10))
+
+# =====================================================
+# MATPLOTLIB (2 Charts)
+# =====================================================
+
+# Chart 1: Top Companies Sales Count
+company_sales = data["Company"].value_counts().head(10)
+
+plt.figure(figsize=(8,5))
+plt.bar(company_sales.index, company_sales.values)
+plt.title("Top 10 Car Companies")
+plt.xlabel("Company")
+plt.ylabel("Number of Cars Sold")
+plt.xticks(rotation=45)
+plt.show()
+
+# Chart 2: Body Style Distribution
+body_style = data["Body Style"].value_counts()
+
+plt.figure(figsize=(8,5))
+plt.pie(body_style.values,
+        labels=body_style.index,
+        autopct='%1.1f%%')
+plt.title("Body Style Distribution")
+plt.show()
+
+# =====================================================
+# SEABORN (2 Charts)
+# =====================================================
+
+# Chart 1: Count Plot
+plt.figure(figsize=(10,5))
+sns.countplot(x="Body Style", data=data)
+plt.title("Cars Sold by Body Style")
+plt.show()
+
+# Chart 2: Price Distribution
+plt.figure(figsize=(8,5))
+sns.histplot(data["Price ($)"], bins=20)
+plt.title("Car Price Distribution")
+plt.show()
+
+# =====================================================
+# BOKEH (2 Charts)
+# =====================================================
+
+company_sales = data["Company"].value_counts().head(10)
+
+p1 = figure(
+    x_range=list(company_sales.index),
+    title="Top Companies (Bokeh)",
+    width=700,
+    height=400
+)
+
+p1.vbar(
+    x=list(company_sales.index),
+    top=list(company_sales.values),
+    width=0.5
+)
+
+show(p1)
+
+# Average Price by Body Style
+avg_price = data.groupby("Body Style")["Price ($)"].mean()
+
+p2 = figure(
+    x_range=list(avg_price.index),
+    title="Average Price by Body Style",
+    width=700,
+    height=400
+)
+
+p2.vbar(
+    x=list(avg_price.index),
+    top=list(avg_price.values),
+    width=0.5
+)
+
+show(p2)
+
+# =====================================================
+# PLOTLY (2 Charts)
+# =====================================================
+
+# Chart 1: Pie Chart
+fig1 = px.pie(
+    data,
+    names="Body Style",
+    title="Body Style Share"
+)
+
+fig1.show()
+
+# Chart 2: Scatter Plot
+fig2 = px.scatter(
+    data,
+    x="Annual Income",
+    y="Price ($)",
+    color="Body Style",
+    title="Income vs Car Price"
+)
+
+fig2.show()
+
+# =====================================================
+# BUSINESS INSIGHTS
+# =====================================================
+
+print("\nBUSINESS INSIGHTS")
+
+print("Most Sold Company:")
+print(data["Company"].value_counts().idxmax())
+
+print("\nMost Popular Body Style:")
+print(data["Body Style"].value_counts().idxmax())
+
+print("\nAverage Car Price:")
+print(round(data["Price ($)"].mean(), 2))
+
+print("\nHighest Car Price:")
+print(data["Price ($)"].max())
